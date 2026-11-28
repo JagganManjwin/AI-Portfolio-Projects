@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Fresh Food Demand Desk</title><meta name="description" content="AI demand planning dashboard on public Walmart M5 data: weekly demand, AI vs current forecast error by store, stockout watch-list."><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@600;700&display=swap">
+<style>
+/* Layout: planner's desk. Dashboard column left, Demand Explainer chat docked right; stacks on phones. */
+:root {
+  --bg: #f4f6f5; --panel: #ffffff; --ink: #17201d; --muted: #5d6a66; --line: #dde3e0;
+  --accent: #0d6e5e; --accent-soft: #d9efe9; --ghost: #9aa7a3;
+  --high: #b4372b; --high-soft: #f8e1de; --med: #9a6400; --med-soft: #f6ebd3;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --f-data: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111816; --panel: #18211e; --ink: #e6ecea; --muted: #9aa8a3; --line: #2a3632;
+  --accent: #4fc2a8; --accent-soft: #1d3a33; --ghost: #66746f;
+  --high: #f08a7e; --high-soft: #3b211e; --med: #e3b35a; --med-soft: #3a2e17; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111816; --panel: #18211e; --ink: #e6ecea; --muted: #9aa8a3; --line: #2a3632;
+  --accent: #4fc2a8; --accent-soft: #1d3a33; --ghost: #66746f;
+  --high: #f08a7e; --high-soft: #3b211e; --med: #e3b35a; --med-soft: #3a2e17; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px }
+.wrap { max-width: 1280px; margin: 0 auto; display: grid; gap: 20px }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px }
+h1 { font: 700 26px/1.15 var(--f-display); margin: 0; letter-spacing: -0.01em; text-wrap: balance }
+.sub { color: var(--muted); margin: 4px 0 0; max-width: 70ch }
+.tag { font: 500 11px var(--f-data); text-transform: uppercase; letter-spacing: .08em; color: var(--muted) }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start }
+@media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr) } }
+.col { display: grid; gap: 16px; min-width: 0 }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0 }
+.panel h2 { font: 600 15px var(--f-body); margin: 0 0 2px }
+.panel .note { color: var(--muted); font-size: 12.5px; margin: 0 0 10px }
+.stores { display: flex; flex-wrap: wrap; gap: 6px }
+.stores button, .chip { font: 500 12.5px var(--f-data); border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 999px; padding: 5px 11px; cursor: pointer }
+.stores button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel) }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+@media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px }
+.kpi .v { font: 600 22px var(--f-data); font-variant-numeric: tabular-nums; margin-top: 2px }
+.kpi .d { color: var(--muted); font-size: 12px }
+.kpi.warn .v { color: var(--high) }
+svg text { font-family: var(--f-data) }
+.chart { width: 100%; height: auto; display: block }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 6px }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px }
+.tablewrap { overflow-x: auto }
+table { width: 100%; border-collapse: collapse; font-size: 13px }
+th { text-align: left; font: 500 11px var(--f-data); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--line); padding: 6px 8px; white-space: nowrap }
+td { border-bottom: 1px solid var(--line); padding: 7px 8px; vertical-align: top }
+td.num { font-family: var(--f-data); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap }
+td.mono { font-family: var(--f-data); white-space: nowrap }
+.pill { font: 600 11px var(--f-data); padding: 2px 8px; border-radius: 999px; white-space: nowrap }
+.pill.High { background: var(--high-soft); color: var(--high) }
+.pill.Medium { background: var(--med-soft); color: var(--med) }
+.filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; font-size: 12.5px; color: var(--muted) }
+select { font: 13px var(--f-body); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px }
+.more { margin-top: 10px }
+.ghostbtn { font: 500 12.5px var(--f-body); background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 6px; padding: 6px 10px; cursor: pointer }
+/* chat */
+.chat { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: flex; flex-direction: column; max-height: calc(100vh - 40px); padding: 0; overflow: hidden }
+@media (max-width: 1000px) { .chat { position: static; max-height: none } }
+.chat-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line) }
+.chat-head h2 { font: 700 17px var(--f-display); margin: 0 }
+.guard { font-size: 12px; color: var(--muted); margin: 4px 0 0 }
+.msgs { flex: 1; overflow-y: auto; padding: 12px 16px; display: grid; gap: 10px; align-content: start; min-height: 220px }
+.msg { padding: 9px 12px; border-radius: 10px; max-width: 100%; overflow-wrap: anywhere }
+.msg.user { background: var(--accent-soft); justify-self: end; max-width: 88% }
+.msg.bot { background: var(--bg); border: 1px solid var(--line) }
+.msg.bot p { margin: 0 0 6px } .msg.bot p:last-child { margin: 0 }
+.msg.bot ul { margin: 4px 0 6px; padding-left: 18px }
+.msg.sys { color: var(--muted); font-size: 12.5px; text-align: center }
+.starters { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 10px }
+.chip { font-family: var(--f-body); text-align: left; border-radius: 8px }
+form.ask { display: flex; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--line) }
+textarea { flex: 1; min-width: 0; resize: none; font: 14px var(--f-body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px }
+.send { font: 600 13px var(--f-body); background: var(--accent); color: var(--panel); border: 0; border-radius: 8px; padding: 0 14px; cursor: pointer }
+.send[disabled] { opacity: .5; cursor: default }
+footer { color: var(--muted); font-size: 12px; max-width: 90ch }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="tag">Walmart M5 · Foods 3 · 823 products · 10 stores</div>
+      <h1>Fresh Food Demand Desk</h1>
+      <p class="sub">Weekly demand, the AI forecast for Apr 25 to May 22, 2016, and products likely to run out. The AI chat (Demand Explainer) runs in the <a href="https://claude.ai/artifact/UFzBmD7stVBnvRWNqcDDoN" target="_blank" rel="noopener" style="color:var(--accent)">claude.ai version</a>.</p>
+    </div>
+    <div class="stores" id="stores" role="group" aria-label="Store"></div>
+  </header>
+
+  <div class="layout">
+    <div class="col">
+      <div class="kpis" id="kpis"></div>
+
+      <section class="panel">
+        <h2 id="trendTitle">Weekly units sold</h2>
+        <p class="note">Shaded weeks are the forecast window. Actual sales for those weeks are known, so you can see how each forecast did.</p>
+        <svg class="chart" id="trend" viewBox="0 0 720 270" role="img" aria-label="Weekly units sold with forecasts"></svg>
+        <div class="legend"><span><i style="border-color:var(--ink)"></i>Actual units</span><span><i style="border-color:var(--accent);border-top-width:3px"></i>AI forecast</span><span><i style="border-color:var(--ghost);border-top-style:dashed"></i>Current method (28-day average)</span></div>
+      </section>
+
+      <section class="panel">
+        <h2>Forecast error by store, forecast window</h2>
+        <p class="note">Share of units the forecast missed, product by product, week by week. Lower is better.</p>
+        <svg class="chart" id="acc" viewBox="0 0 720 300" role="img" aria-label="Forecast error by store"></svg>
+        <div class="legend"><span><i style="border-color:var(--ghost);border-top-width:8px"></i>Current method</span><span><i style="border-color:var(--accent);border-top-width:8px"></i>AI forecast</span></div>
+      </section>
+
+      <section class="panel">
+        <h2>Stockout watch-list, next 4 weeks</h2>
+        <p class="note">Scored on the 13 weeks before the forecast window. Stockouts are inferred from sales gaps, so treat these as "check the shelf", not certain.</p>
+        <div class="filters">
+          <label for="riskSel">Risk</label>
+          <select id="riskSel"><option value="all">High and medium</option><option value="High">High only</option><option value="Medium">Medium only</option></select>
+          <span id="riskCount"></span>
+        </div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Product</th><th>Store</th><th>Risk</th><th style="text-align:right">Revenue at risk</th><th>Why</th></tr></thead>
+          <tbody id="riskBody"></tbody>
+        </table></div>
+        <div class="more"><button class="ghostbtn" id="moreBtn" type="button">Show more</button></div>
+      </section>
+    </div>
+
+    <aside class="panel chat" aria-label="Demand Explainer chat">
+      <div class="chat-head">
+        <h2>Demand Explainer</h2>
+        <p class="guard">Answers only from this page's data. It advises; planners decide.</p>
+      </div>
+      <div class="msgs" id="msgs" aria-live="polite">
+        <div class="msg bot"><p>Hi, I'm the Demand Explainer. Ask why sales or the forecast changed for a store, or which products are at risk of running out.</p></div>
+        <div class="msg sys">The live chat is off on this public copy, because it runs on Claude and needs a Claude sign-in. <a href="https://claude.ai/artifact/UFzBmD7stVBnvRWNqcDDoN" target="_blank" rel="noopener" style="color:var(--accent)">Try it on claude.ai</a>. Example questions it answers are below.</div>
+      </div>
+      <div class="starters" id="starters"></div>
+      <form class="ask" id="askForm">
+        <textarea id="askBox" rows="2" placeholder="Chat available on the claude.ai version" aria-label="Your question" disabled></textarea>
+        <button class="send" id="sendBtn" type="submit" disabled>Ask</button>
+      </form>
+    </aside>
+  </div>
+
+  <footer>Data: M5 Forecasting - Accuracy (Walmart sales, Kaggle), department FOODS_3, Oct 2015 to May 2016. AI forecast: 50/50 blend of a LightGBM model and the 28-day moving average. Probable stockout: a zero-sales run that would happen by chance under 1 time in 1,000 if the product were on the shelf. The retailer economics in the related business case are fictional.</footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = n => n == null ? "–" : Math.round(n).toLocaleString("en-US");
+const money = n => "$" + (Math.abs(n) >= 1e6 ? (n / 1e6).toFixed(2) + "M" : Math.abs(n) >= 1e3 ? (n / 1e3).toFixed(1) + "K" : Math.round(n));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const STORES = ["All", "CA_1", "CA_2", "CA_3", "CA_4", "TX_1", "TX_2", "TX_3", "WI_1", "WI_2", "WI_3"];
+let D = null, store = "All", riskShown = 25;
+try { const s = localStorage.getItem("desk-store"); if (STORES.includes(s)) store = s; } catch (e) {}
+
+function weekly() {
+  const by = new Map();
+  for (const r of D.drivers) {
+    if (store !== "All" && r.store_id !== store) continue;
+    const w = by.get(r.week_start) || { week: r.week_start, units: 0, fa: null, fc: null, events: new Set(), snap: 0, so: 0 };
+    w.units += r.units_sold; w.so += r.stockout_item_days; w.snap = Math.max(w.snap, r.snap_days);
+    if (r.forecast_ai != null) { w.fa = (w.fa || 0) + r.forecast_ai; w.fc = (w.fc || 0) + r.forecast_current_method; }
+    if (r.events) r.events.split(", ").forEach(e => w.events.add(e));
+    by.set(r.week_start, w);
+  }
+  return [...by.values()].sort((a, b) => a.week.localeCompare(b.week));
+}
+function shortDate(iso) { const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return m[+iso.slice(5, 7) - 1] + " " + (+iso.slice(8)); }
+
+function renderStores() {
+  $("#stores").innerHTML = STORES.map(s => `<button type="button" aria-pressed="${s === store}" data-s="${s}">${s === "All" ? "All stores" : s}</button>`).join("");
+  $("#stores").querySelectorAll("button").forEach(b => b.onclick = () => { store = b.dataset.s; riskShown = 25; try { localStorage.setItem("desk-store", store); } catch (e) {} renderAll(); });
+}
+
+function renderKpis(ws) {
+  const tot = D.store_totals.filter(t => store === "All" || t.store_id === store);
+  const rev = tot.reduce((s, t) => s + t.revenue, 0), lost = tot.reduce((s, t) => s + t.est_lost_revenue, 0);
+  const acc = D.accuracy.filter(a => store === "All" || a.store_id === store);
+  const act = acc.reduce((s, a) => s + a.actual_units_4wk, 0);
+  const eC = acc.reduce((s, a) => s + a.abs_error_current_method, 0) / act, eA = acc.reduce((s, a) => s + a.abs_error_ai, 0) / act;
+  const nStores = store === "All" ? 10 : 1;
+  const soShare = ws.reduce((s, w) => s + w.so, 0) / (D.meta.items * nStores * 7 * ws.length);
+  const k = [
+    ["Revenue, 30 weeks", money(rev), "Foods 3, " + (store === "All" ? "all stores" : store), ""],
+    ["Sales lost to stockouts", money(lost), (lost / (rev + lost) * 100).toFixed(1) + "% of demand, estimated", "warn"],
+    ["Shelf-days that look empty", (soShare * 100).toFixed(1) + "%", "Probable stockouts", ""],
+    ["AI forecast error", (eA * 100).toFixed(1) + "%", "vs " + (eC * 100).toFixed(1) + "% current method", ""],
+  ];
+  $("#kpis").innerHTML = k.map(([l, v, d, c]) => `<div class="kpi ${c}"><div class="tag">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+}
+
+function renderTrend(ws) {
+  const W = 720, H = 270, L = 56, R = 16, T = 16, B = 44;
+  const vals = ws.flatMap(w => [w.units, w.fa, w.fc]).filter(v => v != null);
+  const max = Math.max(...vals) * 1.08, min = 0;
+  const x = i => L + i * (W - L - R) / (ws.length - 1), y = v => T + (1 - (v - min) / (max - min)) * (H - T - B);
+  const step = Math.pow(10, Math.floor(Math.log10(max / 4))); const tick = Math.ceil(max / 4 / step) * step;
+  let g = "";
+  for (let v = 0; v <= max; v += tick) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v >= 1000 ? (v / 1000) + "k" : v}</text>`;
+  const fi = ws.findIndex(w => w.fa != null);
+  if (fi > 0) g += `<rect x="${x(fi) - (x(1) - x(0)) / 2}" y="${T}" width="${W - R - x(fi) + (x(1) - x(0)) / 2}" height="${H - T - B}" fill="var(--accent-soft)" opacity=".6"/><text x="${x(fi) - (x(1) - x(0)) / 2 + 6}" y="${T + 13}" font-size="11" fill="var(--accent)">Forecast window</text>`;
+  ws.forEach((w, i) => { if (i % 4 === 0 || i === ws.length - 1) g += `<text x="${x(i)}" y="${H - B + 18}" text-anchor="middle" font-size="11" fill="var(--muted)">${shortDate(w.week)}</text>`; });
+  const path = (key, from = 0) => ws.map((w, i) => [i, w[key]]).filter(([i, v]) => i >= from && v != null).map(([i, v], j) => (j ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join("");
+  g += `<path d="${path("units")}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  if (fi > 0) {
+    g += `<path d="${path("fc", fi)}" fill="none" stroke="var(--ghost)" stroke-width="2" stroke-dasharray="5 4"/>`;
+    g += `<path d="${path("fa", fi)}" fill="none" stroke="var(--accent)" stroke-width="3"/>`;
+  }
+  ws.forEach((w, i) => {
+    const tip = `${shortDate(w.week)}: ${fmt(w.units)} units` + (w.fa != null ? `, AI forecast ${fmt(w.fa)}, current method ${fmt(w.fc)}` : "") + (w.snap ? `, ${w.snap} SNAP days` : "") + (w.events.size ? `, ${[...w.events].join(", ")}` : "");
+    g += `<circle cx="${x(i)}" cy="${y(w.units)}" r="${w.events.size ? 4 : 2.5}" fill="${w.events.size ? "var(--panel)" : "var(--ink)"}" stroke="var(--ink)" stroke-width="1.5"><title>${esc(tip)}</title></circle>`;
+  });
+  g += `<text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="11" fill="var(--muted)">Open dots: weeks with a holiday or event. Hover a dot for details.</text>`;
+  $("#trend").innerHTML = g;
+  $("#trendTitle").textContent = "Weekly units sold, " + (store === "All" ? "all 10 stores" : store);
+}
+
+function renderAcc() {
+  const rows = D.accuracy.map(a => ({ s: a.store_id, c: a.abs_error_current_method / a.actual_units_4wk, a: a.abs_error_ai / a.actual_units_4wk }));
+  const W = 720, L = 60, R = 70, rowH = 27, T = 8, max = 0.45;
+  const x = v => L + v / max * (W - L - R);
+  let g = "";
+  [0, .1, .2, .3, .4].forEach(v => g += `<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${T + rows.length * rowH}" stroke="var(--line)"/><text x="${x(v)}" y="${T + rows.length * rowH + 16}" text-anchor="middle" font-size="11" fill="var(--muted)">${v * 100}%</text>`);
+  rows.forEach((r, i) => {
+    const yy = T + i * rowH, on = store === "All" || store === r.s;
+    g += `<g opacity="${on ? 1 : .35}"><text x="${L - 8}" y="${yy + 17}" text-anchor="end" font-size="12" fill="var(--ink)">${r.s}</text>
+      <rect x="${L}" y="${yy + 4}" width="${x(r.c) - L}" height="9" rx="2" fill="var(--ghost)"><title>${r.s} current method: ${(r.c * 100).toFixed(1)}%</title></rect>
+      <rect x="${L}" y="${yy + 14}" width="${x(r.a) - L}" height="9" rx="2" fill="var(--accent)"><title>${r.s} AI forecast: ${(r.a * 100).toFixed(1)}%</title></rect>
+      <text x="${Math.max(x(r.c), x(r.a)) + 6}" y="${yy + 18}" font-size="11" fill="var(--muted)">${((1 - r.a / r.c) * 100).toFixed(1)}% better</text></g>`;
+  });
+  $("#acc").setAttribute("viewBox", `0 0 ${W} ${T + rows.length * rowH + 24}`);
+  $("#acc").innerHTML = g;
+}
+
+function renderRisk() {
+  const lvl = $("#riskSel").value;
+  const rows = D.risk.filter(r => (store === "All" || r.store_id === store) && (lvl === "all" || r.risk_level === lvl))
+    .sort((a, b) => (a.risk_level === b.risk_level ? 0 : a.risk_level === "High" ? -1 : 1) || b.revenue_at_risk_next_4wk - a.revenue_at_risk_next_4wk);
+  $("#riskCount").textContent = rows.length.toLocaleString("en-US") + " products";
+  $("#riskBody").innerHTML = rows.slice(0, riskShown).map(r => `<tr><td class="mono">${esc(r.item_id)}</td><td class="mono">${r.store_id}</td><td><span class="pill ${r.risk_level}">${r.risk_level}</span></td><td class="num">${money(r.revenue_at_risk_next_4wk)}</td><td>${esc(r.reason)}</td></tr>`).join("");
+  $("#moreBtn").hidden = rows.length <= riskShown;
+}
+$("#riskSel").onchange = () => { riskShown = 25; renderRisk(); };
+$("#moreBtn").onclick = () => { riskShown += 50; renderRisk(); };
+
+function renderAll() { renderStores(); const ws = weekly(); renderKpis(ws); renderTrend(ws); renderAcc(); renderRisk(); }
+
+/* ---------- Demand Explainer chat ---------- */
+const STARTERS = ["Why did WI_3 sell 27% more in the week of May 2?", "Which products are most at risk of running out at TX_2?", "How much better is the AI forecast than our current method, by store?", "What should a planner do first this week?"];
+let turns = [], busy = false, ctl = null, sample = null;
+
+function dataBlock() {
+  const drv = ["store,week_start,units_sold,revenue,stockout_item_days,snap_days,events,items_price_cut,items_price_rise,forecast_ai,forecast_current"]
+    .concat(D.drivers.map(r => [r.store_id, r.week_start, r.units_sold, Math.round(r.revenue), r.stockout_item_days, r.snap_days, '"' + r.events + '"', r.items_with_price_cut, r.items_with_price_rise, r.forecast_ai ?? "", r.forecast_current_method ?? ""].join(","))).join("\n");
+  const high = D.risk.filter(r => r.risk_level === "High");
+  const med = D.risk.filter(r => r.risk_level === "Medium").sort((a, b) => b.revenue_at_risk_next_4wk - a.revenue_at_risk_next_4wk).slice(0, 150);
+  const rk = ["item,store,risk,stockouts_last_13wk,zero_days_running,looks_out_now,ai_forecast_units_4wk,revenue_at_risk_4wk,reason"]
+    .concat([...high, ...med].map(r => [r.item_id, r.store_id, r.risk_level, r.probable_stockouts_last_13wk, r.zero_sales_days_running, r.currently_looks_out_of_stock, r.forecast_ai_units_next_4wk, r.revenue_at_risk_next_4wk, '"' + r.reason + '"'].join(","))).join("\n");
+  const ac = ["store,actual_units_4wk,error_current_pct,error_ai_pct"].concat(D.accuracy.map(a => [a.store_id, a.actual_units_4wk, (a.abs_error_current_method / a.actual_units_4wk * 100).toFixed(1), (a.abs_error_ai / a.actual_units_4wk * 100).toFixed(1)].join(","))).join("\n");
+  const tt = ["store,revenue_30wk,est_lost_revenue_30wk"].concat(D.store_totals.map(t => [t.store_id, t.revenue, t.est_lost_revenue].join(","))).join("\n");
+  return `DATA A: store-week drivers (weeks start Monday; forecast columns filled only for the 4 forecast weeks)\n${drv}\n\nDATA B: stockout watch-list (all High, top 150 Medium by revenue at risk)\n${rk}\n\nDATA C: forecast accuracy by store, forecast window\n${ac}\n\nDATA D: store totals, 30 weeks\n${tt}`;
+}
+function rules() {
+  return `You are the Demand Explainer, an assistant for grocery demand planners. Answer ONLY from the data below (Walmart M5 sales, department FOODS_3: 823 fresh and everyday food products, stores CA_1-CA_4, TX_1-TX_3, WI_1-WI_3, Oct 2015 to May 2016). The forecast window is Apr 25 to May 22, 2016; its actual sales are known, so you can say how forecasts did.
+
+Definitions: probable stockout = a zero-sales run unlikely by chance if the product were on the shelf (M5 has no stock data, so stockouts are inferred). Current method = 28-day moving average. AI forecast = 50/50 blend of a LightGBM model and the moving average. SNAP days = days food benefits are paid in that state; they lift food sales. Forecast error = units missed / units sold, per product per week.
+
+How to answer:
+- Why demand changed: compare with the prior week and check SNAP days, events/holidays, price cuts or rises, stockout_item_days, then normal variation. Give the numbers.
+- Stockout risk: list products from DATA B for the store asked, by revenue at risk, with the reason in plain words and one action each (check shelf and backroom, raise next order, check supplier delivery).
+- Accuracy: use DATA C and say "the forecast missed X% of units".
+Rules: use only these numbers, never invent products, stores or figures; if the data can't answer, say so. Name which data (A, B, C or D) each number came from in plain words (e.g. "from the watch-list"). Say "probable stockout" or "looks out of stock", never "is out of stock". You advise; planners decide: never place, change or approve orders. Decline off-topic requests and say what you can help with. Format: one-line answer first, then at most 5 short bullets. Plain business language, no tables, no headings.
+
+${dataBlock()}`;
+}
+function md(text) {
+  const lines = esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").split("\n");
+  let out = "", inList = false;
+  for (const l of lines) {
+    const m = l.match(/^\s*(?:[-*•]|\d+\.)\s+(.*)/);
+    if (m) { if (!inList) { out += "<ul>"; inList = true; } out += `<li>${m[1]}</li>`; }
+    else { if (inList) { out += "</ul>"; inList = false; } if (l.trim()) out += `<p>${l}</p>`; }
+  }
+  return out + (inList ? "</ul>" : "");
+}
+function addMsg(cls, html) { const d = document.createElement("div"); d.className = "msg " + cls; d.innerHTML = html; $("#msgs").append(d); $("#msgs").scrollTop = 1e9; return d; }
+const ERR = { rate_limited: "Too many questions in a row. Wait a minute and try again.", not_granted: "The chat needs your permission to use Claude. Reload the page to be asked again.", session_expired: "Your Claude session expired. Sign in again, then ask.", refused: "Claude declined that question. Try asking it another way.", prompt_too_large: "That conversation got too long. Reload the page to start fresh." };
+
+async function ask(q) {
+  if (busy || !q.trim()) return;
+  if (!sample) { addMsg("sys", "The chat works on the claude.ai version of this page, while signed in."); return; }
+  busy = true; $("#sendBtn").disabled = true; $("#starters").hidden = true;
+  const ctx = store === "All" ? "" : ` (I'm looking at store ${store})`;
+  addMsg("user", esc(q));
+  turns.push({ role: "user", content: q + ctx });
+  const bubble = addMsg("bot", "<p>Thinking...</p>");
+  ctl = new AbortController();
+  try {
+    const recent = turns.slice(-8);
+    const { text } = await sample([{ role: "user", content: rules() }, ...(recent[0].role === "assistant" ? recent.slice(1) : recent)], {
+      cache: false, signal: ctl.signal, onText: ({ text }) => { bubble.innerHTML = md(text); $("#msgs").scrollTop = 1e9; } });
+    bubble.innerHTML = md(text);
+    turns.push({ role: "assistant", content: text });
+  } catch (e) {
+    turns.pop();
+    if (e.code === "not_granted" || e.code === "sampling_disabled") { bubble.remove(); addMsg("sys", ERR.not_granted); }
+    else { bubble.innerHTML = e.text ? md(e.text) : ""; addMsg("sys", ERR[e.code] || "Something went wrong reaching Claude. Try again."); if (!e.text) bubble.remove(); }
+  } finally { busy = false; $("#sendBtn").disabled = false; }
+}
+$("#starters").innerHTML = STARTERS.map((s, i) => `<button type="button" class="chip" data-i="${i}">${esc(s)}</button>`).join("");
+$("#starters").querySelectorAll("button").forEach(b => b.onclick = () => ask(STARTERS[+b.dataset.i]));
+$("#askForm").onsubmit = e => { e.preventDefault(); const q = $("#askBox").value; $("#askBox").value = ""; ask(q); };
+$("#askBox").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#askForm").requestSubmit(); } });
+
+fetch("data.json").then(r => r.json()).then(j => { D = j; renderAll(); }).catch(() => { $("#kpis").innerHTML = '<div class="kpi">The data file did not load. Reload the page.</div>'; });
+(async () => { try { sample = window.claude ? await window.claude.use("sample") : null; } catch (e) { sample = null; } if (!sample) $("#starters").querySelectorAll("button").forEach(b => { b.disabled = true; b.style.cursor = "default"; }); })();
+</script>
+
+</body></html>

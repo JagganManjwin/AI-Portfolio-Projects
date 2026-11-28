@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Discovery to Roadmap</title><meta name="description" content="AI process consulting tool: turns client discovery notes into a process map, tagged findings, root causes and a phased AI roadmap. Sample client included."><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700;800&display=swap">
+<style>
+/* Layout: working tool. Notes panel on the left, generated consulting report on the right; stacks on phones. */
+:root{
+  --bg:#F3F5F7; --surface:#FFFFFF; --surface-2:#F8F9FB; --ink:#16202E; --muted:#596476; --line:#DCE1E8;
+  --accent:#0E6B66; --accent-ink:#FFFFFF; --accent-soft:#DDEFEE;
+  --fact:#1D6E45; --fact-bg:#E2F2E9; --asm:#7E5300; --asm-bg:#FBEFD6; --unk:#9E2F47; --unk-bg:#F8E2E7;
+  --hi:#9E2F47; --md:#7E5300; --lo:#1D6E45;
+  --display:"Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1319; --surface:#151C25; --surface-2:#1A222D; --ink:#E5E9EF; --muted:#9AA5B4; --line:#283240;
+  --accent:#4FBDB5; --accent-ink:#06201E; --accent-soft:#16312F;
+  --fact:#7FD3A4; --fact-bg:#173226; --asm:#F0C36A; --asm-bg:#3A2D12; --unk:#F29AAE; --unk-bg:#3D1B24;
+  --hi:#F29AAE; --md:#F0C36A; --lo:#7FD3A4; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1319; --surface:#151C25; --surface-2:#1A222D; --ink:#E5E9EF; --muted:#9AA5B4; --line:#283240;
+  --accent:#4FBDB5; --accent-ink:#06201E; --accent-soft:#16312F;
+  --fact:#7FD3A4; --fact-bg:#173226; --asm:#F0C36A; --asm-bg:#3A2D12; --unk:#F29AAE; --unk-bg:#3D1B24;
+  --hi:#F29AAE; --md:#F0C36A; --lo:#7FD3A4; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.1}
+h2{font-size:21px;font-weight:700}
+h3{font-size:15px;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+header.top{display:flex;flex-direction:column;gap:10px;max-width:820px}
+.lede{color:var(--muted);font-size:16px;max-width:68ch}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);width:fit-content;max-width:100%}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.status.live .dot{background:var(--fact)} .status.off .dot{background:var(--asm)}
+.grid{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+aside.panel{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+@media (max-width:900px){aside.panel{position:static}}
+label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:6px}
+label .hint{font-weight:400;color:var(--muted)}
+input[type=text],textarea{font:inherit;font-weight:400;font-size:14px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:9px 11px;width:100%}
+textarea{min-height:260px;resize:vertical;font-family:var(--mono);font-size:12.5px;line-height:1.55}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.row2{grid-template-columns:1fr}}
+.count{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:right}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:14px;font-weight:600;border-radius:6px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button:hover:not(:disabled){border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.small{font-size:13px;padding:6px 10px}
+.note{font-size:12.5px;color:var(--muted)}
+.msg{font-size:13px;padding:10px 12px;border-radius:6px;background:var(--asm-bg);color:var(--ink)}
+.chain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.chain li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;font-size:13px}
+.chain .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:12px;border:1px solid var(--line);background:var(--surface-2)}
+.chain li[data-s=running] .n{border-color:var(--accent);color:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+.chain li[data-s=done] .n{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chain li[data-s=error] .n{background:var(--unk-bg);color:var(--unk);border-color:var(--unk)}
+.chain .st{display:block;color:var(--muted);font-size:12px;font-family:var(--mono)}
+@keyframes pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.chain li .n{animation:none!important}}
+/* report */
+.report{gap:28px;padding:24px}
+.rhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+.rhead .t{display:flex;flex-direction:column;gap:6px;min-width:0}
+.badge{font-family:var(--mono);font-size:11.5px;padding:3px 8px;border-radius:4px;background:var(--accent-soft);color:var(--accent);width:fit-content}
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+.nav button{font-size:12.5px;font-weight:500;padding:5px 10px;border-radius:999px;background:var(--surface-2)}
+section.s{display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}
+section.s+section.s{border-top:1px solid var(--line);padding-top:24px}
+.sub{color:var(--muted);font-size:13.5px;max-width:72ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--muted);align-items:center}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:500;padding:1px 6px;border-radius:3px;white-space:nowrap}
+.tag.fact{background:var(--fact-bg);color:var(--fact)} .tag.asm{background:var(--asm-bg);color:var(--asm)} .tag.unk{background:var(--unk-bg);color:var(--unk)}
+.lvl{font-family:var(--mono);font-size:11.5px;font-weight:500;white-space:nowrap}
+.lvl.h{color:var(--hi)} .lvl.m{color:var(--md)} .lvl.l{color:var(--lo)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+td.id{font-family:var(--mono);font-size:12px;white-space:nowrap;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.fact-item{display:flex;flex-direction:column;gap:3px;font-size:13.5px;padding:10px 12px;background:var(--surface-2);border-radius:6px}
+.fact-item .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.callout{border:1px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 14px;font-size:14px}
+.callout b{font-family:var(--display)}
+.counts{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center}
+.stage{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);font-size:13px}
+.stage .num{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.stage .d{width:7px;height:7px;border-radius:50%}
+.d.fact{background:var(--fact)} .d.asm{background:var(--asm)} .d.unk{background:var(--unk)}
+.arrow{color:var(--muted);font-size:12px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+ul.findings{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.findings li{display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:13.5px;padding:8px 0;border-bottom:1px dashed var(--line)}
+ul.findings li .b{display:block;color:var(--muted);font-size:12.5px}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.phase{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.phase .tf{font-family:var(--mono);font-size:12px;color:var(--accent)}
+.item{display:flex;flex-direction:column;gap:3px;font-size:13px;padding-top:10px;border-top:1px solid var(--line)}
+.item .it{font-weight:600} .item .meta{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.matrix-wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.matrix-wrap{grid-template-columns:minmax(0,1fr)}}
+.matrix{display:grid;grid-template-columns:22px repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(78px,auto)) 22px;gap:4px}
+.cell{background:var(--surface-2);border-radius:6px;padding:6px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;position:relative}
+.cell.qw{background:var(--accent-soft)}
+.cell .ql{width:100%;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.chip{font-family:var(--mono);font-size:11px;padding:2px 6px;border-radius:4px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.ax{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:grid;place-items:center}
+.ax.y{writing-mode:vertical-rl;transform:rotate(180deg)}
+.qgroup{display:flex;flex-direction:column;gap:6px}
+.qgroup ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
+.p{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--accent);margin-right:4px}
+.qcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--surface-2)}
+details summary{cursor:pointer;font-weight:600;font-size:13.5px}
+details pre{white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:11.5px;color:var(--muted);margin:10px 0 0;max-height:320px;overflow:auto}
+.empty{color:var(--muted);font-size:13px;font-style:italic}
+footer{font-size:12.5px;color:var(--muted);max-width:820px}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">AI process consulting tool · Jaggan Manjwin</span>
+    <h1>Discovery to Roadmap</h1>
+    <p class="lede">Paste notes from a client discovery session. A four-step prompt chain maps the current process, tags every finding as fact, assumption or unknown, traces challenges to root causes, and drafts a phased roadmap with AI opportunities ranked by impact and effort.</p>
+    <span class="status" id="status"><span class="dot"></span><span id="statusText">Checking whether live generation is available…</span></span>
+  </header>
+
+  <div class="grid">
+    <aside class="panel" aria-label="Discovery notes">
+      <div class="btns">
+        <button type="button" id="loadSample">Load sample client</button>
+        <button type="button" id="clearBtn">Start a new client</button>
+      </div>
+      <div class="row2">
+        <label for="client">Client<input type="text" id="client" placeholder="e.g. Northwind Advisory"></label>
+        <label for="industry">Industry<input type="text" id="industry" placeholder="e.g. Professional services"></label>
+      </div>
+      <label for="tools">Tools mentioned <span class="hint">Optional, comma separated</span><input type="text" id="tools" placeholder="e.g. HubSpot, Asana, Slack"></label>
+      <label for="notes">Discovery notes <span class="hint">Raw notes or a transcript. Only what is written here is used.</span>
+        <textarea id="notes" spellcheck="false"></textarea></label>
+      <div class="count" id="count">0 words</div>
+      <div class="btns">
+        <button type="button" class="primary" id="genBtn" disabled>Generate report</button>
+        <button type="button" id="stopBtn" hidden>Stop</button>
+        <button type="button" id="copyPrompt" hidden>Copy prompt for any AI assistant</button>
+      </div>
+      <div class="msg" id="msg" hidden></div>
+      <ol class="chain" id="chain"></ol>
+      <p class="note" id="liveNote">Live generation runs on the viewer's own Claude account and takes about one to three minutes. Signed-out visitors can read the sample report below.</p>
+    </aside>
+
+    <main class="panel report" id="report" aria-live="polite"></main>
+  </div>
+
+  <details id="how">
+    <summary>How the prompt chain works</summary>
+    <pre id="promptText"></pre>
+  </details>
+
+  <footer>Built by Jaggan Manjwin as a portfolio project, from the method in the AI Process Consulting Case Study. The sample client is a fictional consulting firm. Reports are drafts for a consultant to validate with the client, not final advice.</footer>
+</div>
+
+<script>
+/* ---------- sample client (fictional scenario from the case study) ---------- */
+const SAMPLE_INPUT = {
+  client: "Reynolds Consulting (fictional)",
+  industry: "Professional services / consulting",
+  tools: "HubSpot, Asana, Google Drive, capacity spreadsheet, Slack, email, time entry tool",
+  notes: `Discovery session with Michael Reynolds, Managing Partner. Short call, high-level view only.
+
+Goal in his words: "a more standardized delivery process from sales through project completion". The team spends too much time coordinating and chasing information.
+
+Leads: come in through referrals, LinkedIn and the website. They are supposed to be logged in HubSpot, but people sometimes skip it, especially for referrals.
+
+Discovery: Michael runs most discovery calls. Senior consultants run some. On the call they work out what the client needs and whether the client is a fit.
+
+Proposals: Michael writes most proposals. Senior consultants write their own, each in their own way. Proposal is sent to the client, the client may ask for revisions, then approves.
+
+Contract: client signs an agreement.
+
+Setup: after signing there is a kickoff. The PM creates the project in Asana and sets up shared Google Drive folders. Sometimes consultants start working before setup is complete because the client wants to move fast.
+
+Resourcing: the PM assigns tasks based on availability and expertise. Capacity is tracked in a spreadsheet. Michael sometimes assigns work directly when a client is high priority.
+
+Delivery: consultants are supposed to update progress in Asana every week. Some don't, and post updates in Slack or send email instead.
+
+Client reporting: weekly status meetings. Some clients want written reports, some prefer calls. Format varies by client.
+
+Billing: fixed-fee projects are invoiced monthly. Hourly projects are invoiced from consultants' time entries. Time entries are often late, which delays invoicing.
+
+Documents end up in Asana, Drive or email.
+
+Not discussed: how projects are closed, who handles contracts or legal review, KPIs, team size, volumes.`
+};
+
+const T = {F:"Fact",A:"Assumption",U:"Unknown"};
+const SAMPLE_REPORT = {
+ s1:{
+  client:{name:"Reynolds Consulting (fictional)",industry:"Professional services / consulting",
+   purpose:"Take a client from first contact through proposal, contracting, setup, delivery, reporting and billing, with less time spent coordinating and chasing information.",purpose_tag:T.F,
+   process_owner:"Not defined. The Managing Partner is the de facto owner [Assumption].",
+   trigger:"A prospective client makes contact via referral, LinkedIn or the website.",
+   end_point:"Invoice issued. Formal closure is not defined [Unknown]."},
+  stakeholders:[
+   {name:"Michael Reynolds, Managing Partner",role:"Runs discovery calls, writes most proposals, sometimes assigns work directly",tag:T.F},
+   {name:"Senior consultants",role:"Run some discovery calls, write their own proposals",tag:T.F},
+   {name:"Consultants",role:"Deliver work, update Asana, submit time entries",tag:T.F},
+   {name:"Project manager (PM)",role:"Creates Asana projects, sets up folders, assigns tasks",tag:T.F},
+   {name:"Accounting",role:"Generates invoices for hourly projects",tag:T.F},
+   {name:"Client",role:"Starts the engagement, approves or revises proposals, signs agreement, receives updates",tag:T.F},
+   {name:"Contract owner / legal",role:"Not mentioned",tag:T.U}],
+  tools:[
+   {name:"HubSpot",use:"Lead logging",issue:"Skipped sometimes, especially for referrals",tag:T.F},
+   {name:"Asana",use:"Project setup, tasks, progress tracking",issue:"Weekly updates not done every time",tag:T.F},
+   {name:"Google Drive",use:"Shared project folders",issue:"One of several places documents end up",tag:T.F},
+   {name:"Spreadsheet",use:"Capacity tracking",issue:"No formal resource planning system",tag:T.F},
+   {name:"Slack",use:"Informal updates",issue:"Used in place of Asana by some consultants",tag:T.F},
+   {name:"Email",use:"Proposals, updates, documents",issue:"Used in place of Asana and Drive",tag:T.F},
+   {name:"Time entry tool",use:"Hourly billing input",issue:"Tool not named; entries arrive late",tag:T.U}],
+  stages:[
+   {name:"Lead intake",intended:"Inquiry via referral, LinkedIn or website, logged in HubSpot",actual:"Not always logged in HubSpot",owner:"Whoever takes the inquiry [Assumption]",tools:"HubSpot",tag:T.F},
+   {name:"Discovery call",intended:"Partner or a consultant assesses needs",actual:"Who runs it varies",owner:"Partner or senior consultant",tools:"Call; notes tool unknown",tag:T.F},
+   {name:"Qualification",intended:"Fit is decided",actual:"Criteria not defined",owner:"Partner or consultant [Assumption]",tools:"None",tag:T.U},
+   {name:"Proposal",intended:"Drafted, sent, revised, approved",actual:"Author and approach vary",owner:"Partner or senior consultant",tools:"Docs and email [Assumption]",tag:T.F},
+   {name:"Contracting",intended:"Client signs agreement",actual:"Details unknown",owner:"Client; firm signer unknown",tools:"Not stated",tag:T.U},
+   {name:"Project setup",intended:"Kickoff, Asana project, shared folders",actual:"Work sometimes starts before setup is done",owner:"PM",tools:"Asana, Google Drive",tag:T.F},
+   {name:"Resource assignment",intended:"PM assigns by availability and expertise",actual:"Partner sometimes assigns directly",owner:"PM; Partner for high priority",tools:"Asana, capacity spreadsheet",tag:T.F},
+   {name:"Delivery and tracking",intended:"Weekly Asana updates",actual:"Some use Slack or email instead",owner:"Consultants",tools:"Asana, Slack, email",tag:T.F},
+   {name:"Client reporting",intended:"Weekly status meetings",actual:"Format varies by client",owner:"PM or lead consultant [Assumption]",tools:"Meetings, reports, calls",tag:T.F},
+   {name:"Billing",intended:"Fixed-fee monthly; hourly from time entries",actual:"Late time entries delay invoicing",owner:"Accounting",tools:"Time entry tool, billing tool (unnamed)",tag:T.F},
+   {name:"Closure",intended:"Not described",actual:"Not described",owner:"Unknown",tools:"Unknown",tag:T.U}],
+  decisions:[
+   {decision:"Log lead in HubSpot now?",who:"Whoever takes the call [Assumption]",rule:"None; referrals often skipped",tag:T.F},
+   {decision:"Is the client a fit?",who:"Partner or consultant [Assumption]",rule:"Undefined",tag:T.F},
+   {decision:"Who writes the proposal?",who:"Partner or senior consultant",rule:"Undefined",tag:T.F},
+   {decision:"Start work before setup is complete?",who:"Driven by client pressure",rule:"Undefined",tag:T.F},
+   {decision:"Who assigns work?",who:"PM; Partner for high priority",rule:"Partly; \"high priority\" undefined",tag:T.F},
+   {decision:"Client update format?",who:"Client preference [Assumption]",rule:"Undefined",tag:T.F},
+   {decision:"Fixed-fee or hourly?",who:"Set in proposal [Assumption]",rule:"Unknown",tag:T.A}]
+ },
+ s2:{
+  findings:[
+   {statement:"The Managing Partner wants a more standardized delivery process from sales through project completion.",tag:T.F,basis:"Stated goal"},
+   {statement:"The core problem is inconsistent execution and poor visibility, not a missing process.",tag:T.A,basis:"An intended process exists but is followed differently by people and engagements"},
+   {statement:"Referral leads are often not logged in HubSpot.",tag:T.F,basis:"Stated"},
+   {statement:"Proposals are written by different authors, each in their own way.",tag:T.F,basis:"Stated"},
+   {statement:"Work sometimes starts before project setup is complete, driven by client pressure.",tag:T.F,basis:"Stated"},
+   {statement:"Some early work may start before the contract is signed.",tag:T.A,basis:"Implied by early starts; not confirmed"},
+   {statement:"Both the PM and the Partner assign work, so final authority is unclear.",tag:T.F,basis:"Stated"},
+   {statement:"Status updates are split across Asana, Slack and email.",tag:T.F,basis:"Stated"},
+   {statement:"Late time entries delay hourly invoicing.",tag:T.F,basis:"Stated"},
+   {statement:"HubSpot, Asana and billing are not integrated.",tag:T.A,basis:"No integration mentioned"},
+   {statement:"How projects formally close.",tag:T.U,basis:"Not covered in the session"},
+   {statement:"Who drafts and reviews contracts.",tag:T.U,basis:"Not covered in the session"},
+   {statement:"Volumes, headcount and cycle times between stages.",tag:T.U,basis:"Not covered in the session"}],
+  assumptions:[
+   {id:"A1",assumption:"There is one dedicated PM role",why:"Affects capacity and accountability design"},
+   {id:"A2",assumption:"Engagements are only fixed-fee or hourly",why:"Other models need different billing flows"},
+   {id:"A3",assumption:"Proposal formats are similar enough for one template",why:"If not, a modular template is needed"},
+   {id:"A4",assumption:"Asana is meant to be the system of record for status",why:"Recommendations depend on it"},
+   {id:"A5",assumption:"Early starts are exceptions, not the norm",why:"If they are the norm, setup is the bottleneck"},
+   {id:"A6",assumption:"The capacity spreadsheet is reasonably current",why:"If not, resourcing decisions rest on bad data"},
+   {id:"A7",assumption:"Accounting is internal",why:"An outside provider changes handoffs"},
+   {id:"A8",assumption:"HubSpot, Asana and billing are not integrated",why:"Major automation opportunity if true"},
+   {id:"A9",assumption:"The Partner's view matches the team's experience",why:"One leader's view may hide problems on the ground"},
+   {id:"A10",assumption:"Some early work may start before the contract is signed",why:"Contractual and revenue risk"}],
+  gaps:["Closure: sign-off, final invoice, lessons learned, archiving","Qualification: what makes a client a fit","Proposal governance: template, review, pricing approval","Contracting: who drafts, legal review, turnaround","Sales-to-delivery handoff to the PM","Scope change process","Volumes and cycle times","Billing detail: tool, deadlines, approvals, collections","KPIs currently measured"],
+  questions:[
+   {area:"Lead intake",question:"Who should log leads in HubSpot, and at what point?",priority:true},
+   {area:"Lead intake",question:"What criteria define a good fit, and who makes the final call?",priority:false},
+   {area:"Proposal and contracting",question:"Does a proposal need internal review of pricing or scope before it goes out?",priority:true},
+   {area:"Proposal and contracting",question:"Who drafts the agreement, and is it separate from the proposal?",priority:false},
+   {area:"Handoff and setup",question:"How does the PM learn a deal is signed, and what information do they get?",priority:true},
+   {area:"Handoff and setup",question:"How often does work start before setup, or before signature?",priority:false},
+   {area:"Resourcing",question:"How many PMs and consultants are there?",priority:false},
+   {area:"Resourcing",question:"What makes a client high priority?",priority:false},
+   {area:"Delivery and tracking",question:"How are scope changes requested, approved and recorded?",priority:true},
+   {area:"Billing",question:"How often are time entries late, and how much does that delay invoicing?",priority:true},
+   {area:"Billing",question:"Is time approved before invoicing, and who follows up on late entries?",priority:false},
+   {area:"Success and constraints",question:"What would prove the new process works in six months?",priority:true},
+   {area:"Success and constraints",question:"Can I interview a PM, a consultant and accounting to validate this?",priority:false}]
+ },
+ s3:{
+  challenges:[
+   {id:"C1",title:"No single source of truth",evidence:"Information split across Asana, Drive, email, Slack, HubSpot and a spreadsheet",impact:"Time spent chasing information; knowledge lost; poor leadership visibility",severity:"High",root_cause:"No system of record defined per information type",tag:T.F},
+   {id:"C2",title:"Revenue leakage from late time entries",evidence:"Late entries delay billing",impact:"Cash flow delays; possibly unbilled hours",severity:"High",root_cause:"No deadline, reminder or owner for time entries",tag:T.F},
+   {id:"C3",title:"Work starting before setup or contract",evidence:"Consultants start before setup is complete",impact:"Scope disputes, unbilled work, legal exposure",severity:"High",root_cause:"No stage gate between signature, setup and billable work",tag:T.F},
+   {id:"C4",title:"No defined ownership or stage gates",evidence:"No owner for HubSpot logging, Asana compliance or the end-to-end process",impact:"Process depends on individuals and does not scale",severity:"High",root_cause:"No process owner or RACI",tag:T.F},
+   {id:"C5",title:"Inconsistent proposals",evidence:"Each author has their own approach",impact:"Inconsistent pricing and scope; harder handoff to delivery",severity:"Medium",root_cause:"No template or review step",tag:T.F},
+   {id:"C6",title:"Informal resource planning",evidence:"Spreadsheet capacity; partner overrides",impact:"Overallocation, burnout, poor utilization",severity:"Medium",root_cause:"Two people assign work with no shared rule",tag:T.F},
+   {id:"C7",title:"Incomplete pipeline data",evidence:"Referrals not logged in HubSpot",impact:"Forecasting and source attribution are unreliable",severity:"Medium",root_cause:"No owner or trigger for lead logging",tag:T.F},
+   {id:"C8",title:"Inconsistent tracking and client reporting",evidence:"Updates via Slack or email; reporting format varies",impact:"Leadership cannot see project health; client experience varies",severity:"Medium",root_cause:"No standard update or report format",tag:T.F},
+   {id:"C9",title:"No defined closure",evidence:"Not mentioned in the session",impact:"Unfinished billing, lost lessons, missed follow-on sales",severity:"Medium",root_cause:"Stage not designed",tag:T.A}],
+  root_cause_summary:"These are symptoms of one underlying problem. The firm has an intended process, but no standards, ownership or system enforcement, so execution depends on whoever is doing the work."
+ },
+ s4:{
+  phases:[
+   {name:"Quick wins",timeframe:"Weeks 1 to 4",items:[
+    {id:"R1",title:"Assign process ownership and build a RACI",detail:"Name an end-to-end process owner and define who is responsible at each stage.",addresses:"C4",impact:"High",effort:"Low"},
+    {id:"R2",title:"Define a system of record per information type",detail:"HubSpot for leads, Asana for status, Drive for documents; Slack and email for communication only.",addresses:"C1",impact:"High",effort:"Low"},
+    {id:"R3",title:"Introduce stage gates with a definition of ready",detail:"No billable work without a signed agreement and an Asana project; a documented fast-track for urgent clients.",addresses:"C3, C7",impact:"High",effort:"Low"},
+    {id:"R4",title:"Time entry discipline",detail:"Fixed weekly deadline, reminders, and a visible list of missing entries before invoicing.",addresses:"C2",impact:"High",effort:"Low"}]},
+   {name:"Standardize",timeframe:"Months 1 to 3",items:[
+    {id:"R5",title:"Standard templates",detail:"Modular proposal template with light partner review, plus Asana, Drive, kickoff and status report templates.",addresses:"C5, C8",impact:"High",effort:"Medium"},
+    {id:"R6",title:"Client communication plan agreed at kickoff",detail:"A few defined options instead of improvising per client.",addresses:"C8",impact:"Medium",effort:"Low"},
+    {id:"R7",title:"Formal resource assignment",detail:"All assignments go through the PM, and high priority is defined.",addresses:"C6",impact:"Medium",effort:"Medium"},
+    {id:"R8",title:"A defined closure stage",detail:"Client sign-off, final invoice check, lessons learned, archive, follow-on opportunities logged.",addresses:"C9",impact:"Medium",effort:"Low"}]},
+   {name:"Integrate and measure",timeframe:"Months 3 to 6",items:[
+    {id:"R9",title:"Integrate tools and automate handoffs",detail:"See the AI and automation opportunities below.",addresses:"C1, C3",impact:"High",effort:"Medium-High"},
+    {id:"R10",title:"Operations KPI dashboard",detail:"Lead-to-proposal time, win rate, signature-to-kickoff time, on-time updates and time entries, days to invoice, utilization.",addresses:"C1, C8",impact:"High",effort:"Medium"}]}],
+  ai:[
+   {id:"AI-4",name:"Auto project setup",problem:"Manual setup; work starts before projects are ready",solution:"On Closed Won or e-signature, create the Asana project and Drive folders from templates, notify the PM, draft the kickoff invite",addresses:"C3, C1",impact:"High",effort:"Low-Medium",human_approval:false,approval_note:"Internal only",assumptions:"E-signature tool in use; tools allow integration (A8)"},
+   {id:"AI-7",name:"Time entry support",problem:"Late time entries delay hourly billing",solution:"Slack reminders, escalation for missing entries, AI-suggested entries from calendar and Asana",addresses:"C2",impact:"High",effort:"Low",human_approval:true,approval_note:"Consultants confirm every suggested entry",assumptions:"Time tool supports integration"},
+   {id:"AI-1",name:"Lead capture",problem:"Referrals and fast leads not logged",solution:"Web forms feed HubSpot; AI drafts lead records from emails and LinkedIn messages; flags meetings with no lead record",addresses:"C7",impact:"Medium-High",effort:"Low",human_approval:true,approval_note:"One-click approval of each drafted record",assumptions:"HubSpot integrations available; email and calendar access acceptable"},
+   {id:"AI-6",name:"Status summaries",problem:"Updates spread across tools; manual client reports",solution:"AI reads Asana and project Slack weekly and drafts an internal summary with risk flags and a client report",addresses:"C8, C1",impact:"High",effort:"Medium",human_approval:true,approval_note:"PM reviews before anything reaches the client",assumptions:"Project Slack channels used"},
+   {id:"AI-3",name:"Proposal drafting",problem:"Proposals vary by author and consume partner time",solution:"Generative AI drafts from discovery summary, template and past winning proposals",addresses:"C5",impact:"High",effort:"Medium",human_approval:true,approval_note:"A human approves every proposal",assumptions:"Past proposals usable; template and pricing rules exist"},
+   {id:"AI-8",name:"Invoicing workflow",problem:"Manual invoicing dependent on late inputs",solution:"Scheduled fixed-fee invoices; hourly invoices drafted once time is approved; automated payment reminders",addresses:"C2",impact:"Medium",effort:"Medium",human_approval:true,approval_note:"Accounting reviews every invoice",assumptions:"Accounting tool supports this"},
+   {id:"AI-2",name:"Discovery notes",problem:"No standard discovery output; fit decided by judgment",solution:"AI meeting assistant summarizes calls into a standard template and scores against defined fit criteria",addresses:"C5, C4",impact:"Medium",effort:"Low",human_approval:true,approval_note:"Partner makes the fit decision",assumptions:"Client consent to recording; fit criteria defined first"},
+   {id:"AI-5",name:"Resource matching",problem:"Spreadsheet capacity; assignments bypass the PM",solution:"Connect capacity to Asana workload; later, AI suggests consultants by skills and availability",addresses:"C6",impact:"Medium",effort:"Medium-High",human_approval:true,approval_note:"PM makes the assignment",assumptions:"Skills data can be captured"},
+   {id:"AI-9",name:"Knowledge search",problem:"Documents spread across Asana, Drive and email",solution:"AI search across approved systems",addresses:"C1",impact:"Medium",effort:"Medium",human_approval:false,approval_note:"Internal only; respects access permissions",assumptions:"Best after R2"}],
+  sequence:"Standardize first (R1 to R5), then automate (AI-4, AI-7 and AI-1 as quick wins), then add AI for content and insight (AI-3, AI-6). AI supports human decisions on proposals, client reports and invoices; it does not replace them.",
+  next_steps:["Run the follow-up session using the priority questions.","Interview a PM, a consultant and accounting to validate the current state.","Confirm or revise the assumptions.","Produce a validated current-state map and RACI, then a future-state design.","Pilot the quick wins on two or three new engagements and measure results with the KPI dashboard."]
+ }
+};
+
+/* ---------- prompt chain ---------- */
+const RULES = `You are an experienced business process consultant analyzing notes from a client discovery session.
+Ground rules:
+- Use ONLY the discovery notes and earlier-step results given below. Never invent names, tools, numbers, volumes, dates or timelines.
+- Tag certainty on every finding: "Fact" = stated in the notes; "Assumption" = your reasonable interpretation, not confirmed; "Unknown" = not covered and needs follow-up.
+- When information is missing, say so plainly and turn it into an open question instead of guessing.
+- Write in plain, concise business English. Keep each field to one or two sentences.
+- Reply with only one JSON object matching the schema. No commentary.`;
+
+const STEPS = [
+ {key:"s1",name:"Map the process",desc:"Stages, owners, tools, decision points",
+  schema:`{"client":{"name":"","industry":"","purpose":"","purpose_tag":"Fact|Assumption|Unknown","process_owner":"","trigger":"","end_point":""},
+"stakeholders":[{"name":"","role":"","tag":"Fact|Assumption|Unknown"}],
+"tools":[{"name":"","use":"","issue":"observed problem, or empty","tag":"Fact|Assumption|Unknown"}],
+"stages":[{"name":"","intended":"how it should work","actual":"how it actually varies","owner":"","tools":"","tag":"Fact|Assumption|Unknown"}],
+"decisions":[{"decision":"phrased as a question","who":"","rule":"documented rule, or Undefined","tag":"Fact|Assumption|Unknown"}]}`,
+  task:`Step 1 of 4: Extract the end-to-end process. List stages in order from trigger to end point (include stages that are implied but not described, tagged Unknown). Identify stakeholders, tools and decision points.`},
+ {key:"s2",name:"Tag findings and gaps",desc:"Fact, assumption or unknown; open questions",
+  schema:`{"findings":[{"statement":"","tag":"Fact|Assumption|Unknown","basis":"why this tag"}],
+"assumptions":[{"id":"A1","assumption":"","why":"why it matters to the design"}],
+"gaps":["missing information area"],
+"questions":[{"area":"process area","question":"","priority":true}]}`,
+  task:`Step 2 of 4: List 8 to 15 key findings, each tagged. List the assumptions that cannot yet be validated (A1, A2...). List information gaps. Write 8 to 15 follow-up questions grouped by area; set priority true for the 4 to 6 questions whose answers would change the design most.`},
+ {key:"s3",name:"Trace root causes",desc:"Challenges ranked by business impact",
+  schema:`{"challenges":[{"id":"C1","title":"","evidence":"from the notes","impact":"business risk","severity":"High|Medium|Low","root_cause":"","tag":"Fact|Assumption|Unknown"}],
+"root_cause_summary":"one or two sentences naming the underlying cause"}`,
+  task:`Step 3 of 4: Identify operational challenges, ranked by business impact (C1 is the most severe). Each must cite evidence from the notes. Trace each to a root cause, then summarize the underlying root cause they share.`},
+ {key:"s4",name:"Build the roadmap",desc:"Phased plan; AI ranked by impact and effort",
+  schema:`{"phases":[{"name":"","timeframe":"e.g. Weeks 1 to 4","items":[{"id":"R1","title":"","detail":"","addresses":"C1, C3","impact":"Low|Medium|High","effort":"Low|Medium|High"}]}],
+"ai":[{"id":"AI-1","name":"","problem":"","solution":"","addresses":"C2","impact":"Low|Medium|High","effort":"Low|Medium|High","human_approval":true,"approval_note":"who approves what","assumptions":""}],
+"sequence":"recommended order in one or two sentences",
+"next_steps":[""]}`,
+  task:`Step 4 of 4: Build a proposed phased roadmap of three phases: quick wins, standardize, then integrate and measure. Fix process and ownership before automating. Then list AI and automation opportunities, sorted by impact (high first) then effort (low first). Any opportunity whose output reaches a client or touches money, contracts, proposals, reports or invoices MUST have human_approval true with a note naming the approver. Each item must trace back to challenge IDs. Timeframes are proposals, not commitments.`}
+];
+
+function buildPrompt(i, input, results){
+  const st = STEPS[i];
+  let p = RULES + "\n\n" + st.task + "\n\nJSON schema:\n" + st.schema + "\n\n";
+  p += "Client: " + (input.client || "Not given") + "\nIndustry: " + (input.industry || "Not given") + "\nTools mentioned by the user: " + (input.tools || "Not given") + "\n\n";
+  p += "<discovery_notes>\n" + input.notes + "\n</discovery_notes>\n";
+  for (let j = 0; j < i; j++) p += "\n<step" + (j+1) + "_result>\n" + JSON.stringify(results[STEPS[j].key]) + "\n</step" + (j+1) + "_result>\n";
+  return p;
+}
+function portablePrompt(input){
+  let p = RULES.replace("Reply with only one JSON object matching the schema. No commentary.","Reply in structured Markdown with tables.") + "\n\nWork through four steps and give one report with a section for each:\n";
+  STEPS.forEach((s,i)=>{ p += "\n" + (i+1) + ". " + s.name + ": " + s.task.replace(/^Step \d of 4: /,"") + "\n"; });
+  p += "\nFinish with the open questions and next steps.\n\nClient: " + (input.client || "Not given") + "\nIndustry: " + (input.industry || "Not given") + "\nTools: " + (input.tools || "Not given") + "\n\n<discovery_notes>\n" + input.notes + "\n</discovery_notes>";
+  return p;
+}
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const h = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const arr = v => Array.isArray(v) ? v : [];
+function tagKey(t){ t = String(t||"").toLowerCase(); return t.startsWith("fact") ? "fact" : t.startsWith("assum") ? "asm" : "unk"; }
+function tagName(t){ return {fact:"Fact",asm:"Assumption",unk:"Unknown"}[tagKey(t)]; }
+const tag = t => `<span class="tag ${tagKey(t)}">${tagName(t)}</span>`;
+function lvlScore(v){ const s = String(v||"").toLowerCase(); const parts = s.split(/[-\s/]+/).map(x => x.startsWith("h") ? 3 : x.startsWith("m") ? 2 : x.startsWith("l") ? 1 : 0).filter(Boolean); if(!parts.length) return 2; return Math.min(3, Math.max(1, Math.round(parts.reduce((a,b)=>a+b,0)/parts.length + 0.001))); }
+const lvl = (v, invert) => { const s = lvlScore(v); const c = invert ? ["","l","m","h"][s] : ["","l","m","h"][s]; return `<span class="lvl ${c}">${h(v||"Medium")}</span>`; };
+const sevCls = v => ({3:"h",2:"m",1:"l"})[lvlScore(v)];
+const md = v => String(v == null ? "" : v).replace(/\|/g,"\\|").replace(/\n+/g," ");
+function table(headers, rows){
+  return `<div class="tbl"><table><thead><tr>${headers.map(x=>`<th>${h(x)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+}
+
+/* ---------- state ---------- */
+let sample = null, downloads = null, ctl = null, running = false;
+let current = {meta:{client:SAMPLE_INPUT.client, industry:SAMPLE_INPUT.industry, mode:"sample"}, ...SAMPLE_REPORT};
+let findFilter = "all";
+
+/* ---------- render ---------- */
+function render(){
+  const r = current, m = r.meta, s1 = r.s1 || {}, s2 = r.s2 || {}, s3 = r.s3 || {}, s4 = r.s4 || {};
+  const c = s1.client || {};
+  const stages = arr(s1.stages), ch = arr(s3.challenges), phases = arr(s4.phases), ai = arr(s4.ai), qs = arr(s2.questions);
+  const recCount = phases.reduce((a,p)=>a+arr(p.items).length,0);
+  const badge = m.mode === "sample" ? "Sample client · pre-generated from the case study" : m.mode === "partial" ? "Live run · incomplete" : "Live run · generated " + h(m.generatedAt);
+  const missing = k => `<p class="empty">This step did not finish. Run the report again to fill it in.</p>`;
+  let out = `<div class="rhead"><div class="t"><span class="badge">${badge}</span><h2>${h(c.name || m.client || "Client")}: current state, challenges and AI roadmap</h2>
+    <span class="counts">${stages.length} stages · ${ch.length} challenges · ${recCount} recommendations · ${ai.length} AI opportunities · ${qs.length} open questions</span></div>
+    <div class="btns"><button type="button" class="small" id="copyMd">Copy Markdown</button><button type="button" class="small" id="dlMd" ${downloads ? "" : "hidden"}>Download .md</button></div></div>
+    <nav class="nav" aria-label="Report sections">${[["sum","Summary"],["map","Process map"],["find","Findings"],["chal","Challenges"],["road","Roadmap"],["ai","AI opportunities"],["q","Open questions"]].map(([id,l])=>`<button type="button" data-go="${id}">${l}</button>`).join("")}</nav>
+    <div class="legend">Every finding is tagged: ${tag("Fact")} stated in the notes ${tag("Assumption")} interpretation, not confirmed ${tag("Unknown")} not covered, needs follow-up</div>`;
+
+  out += `<section class="s" id="sec-sum"><h2>Summary</h2>`;
+  if (r.s1) out += `<div class="facts">
+    <div class="fact-item"><span class="k">Purpose ${tag(c.purpose_tag)}</span>${h(c.purpose)}</div>
+    <div class="fact-item"><span class="k">Process owner</span>${h(c.process_owner)}</div>
+    <div class="fact-item"><span class="k">Trigger</span>${h(c.trigger)}</div>
+    <div class="fact-item"><span class="k">End point</span>${h(c.end_point)}</div></div>`; else out += missing();
+  if (s3.root_cause_summary) out += `<div class="callout"><b>Root cause.</b> ${h(s3.root_cause_summary)}</div>`;
+  out += `</section>`;
+
+  out += `<section class="s" id="sec-map"><h2>Process map (current state)</h2>`;
+  if (r.s1){
+    out += `<p class="sub">Stages in order from trigger to end point. The dot shows how certain each stage is.</p><div class="flow">${stages.map((s,i)=>`${i?'<span class="arrow" aria-hidden="true">→</span>':""}<span class="stage"><span class="num">${i+1}</span>${h(s.name)}<span class="d ${tagKey(s.tag)}" title="${tagName(s.tag)}"></span></span>`).join("")}</div>`;
+    out += table(["#","Stage","Intended","Actual variation","Owner","Tools","Source"], stages.map((s,i)=>`<tr><td class="id">${i+1}</td><td><b>${h(s.name)}</b></td><td>${h(s.intended)}</td><td>${h(s.actual)}</td><td>${h(s.owner)}</td><td>${h(s.tools)}</td><td>${tag(s.tag)}</td></tr>`));
+    out += `<h3>Stakeholders</h3>` + table(["Stakeholder","Role in process","Source"], arr(s1.stakeholders).map(s=>`<tr><td><b>${h(s.name)}</b></td><td>${h(s.role)}</td><td>${tag(s.tag)}</td></tr>`));
+    out += `<h3>Systems and tools</h3>` + table(["Tool","Stated use","Observed issue","Source"], arr(s1.tools).map(s=>`<tr><td><b>${h(s.name)}</b></td><td>${h(s.use)}</td><td>${h(s.issue)}</td><td>${tag(s.tag)}</td></tr>`));
+    out += `<h3>Decision points</h3>` + table(["Decision","Who decides","Rule defined?","Source"], arr(s1.decisions).map(s=>`<tr><td><b>${h(s.decision)}</b></td><td>${h(s.who)}</td><td>${h(s.rule)}</td><td>${tag(s.tag)}</td></tr>`));
+  } else out += missing();
+  out += `</section>`;
+
+  out += `<section class="s" id="sec-find"><h2>Findings and assumptions</h2>`;
+  if (r.s2){
+    const f = arr(s2.findings);
+    const n = k => f.filter(x=>tagKey(x.tag)===k).length;
+    out += `<div class="filters" role="group" aria-label="Filter findings">${[["all","All "+f.length],["fact","Facts "+n("fact")],["asm","Assumptions "+n("asm")],["unk","Unknowns "+n("unk")]].map(([k,l])=>`<button type="button" class="small" data-f="${k}" aria-pressed="${findFilter===k}">${l}</button>`).join("")}</div>`;
+    out += `<ul class="findings">${f.filter(x=>findFilter==="all"||tagKey(x.tag)===findFilter).map(x=>`<li><span>${tag(x.tag)}</span><span>${h(x.statement)}<span class="b">${h(x.basis)}</span></span></li>`).join("")}</ul>`;
+    out += `<h3>Assumptions that cannot yet be validated</h3>` + table(["#","Assumption","Why it matters"], arr(s2.assumptions).map(a=>`<tr><td class="id">${h(a.id)}</td><td>${h(a.assumption)}</td><td>${h(a.why)}</td></tr>`));
+  } else out += missing();
+  out += `</section>`;
+
+  out += `<section class="s" id="sec-chal"><h2>Challenges and root causes</h2>`;
+  if (r.s3){
+    out += `<p class="sub">Ranked by business impact. Each traces back to evidence in the notes.</p>`;
+    out += table(["#","Challenge","Evidence","Risk / impact","Root cause","Severity"], ch.map(x=>`<tr><td class="id">${h(x.id)}</td><td><b>${h(x.title)}</b> ${tagKey(x.tag)!=="fact"?tag(x.tag):""}</td><td>${h(x.evidence)}</td><td>${h(x.impact)}</td><td>${h(x.root_cause)}</td><td><span class="lvl ${sevCls(x.severity)}">${h(x.severity)}</span></td></tr>`));
+  } else out += missing();
+  out += `</section>`;
+
+  out += `<section class="s" id="sec-road"><h2>Improvement roadmap</h2>`;
+  if (r.s4){
+    out += `<p class="sub">Process and ownership first, because automating an inconsistent process produces inconsistent results faster. Timeframes are proposed.</p>`;
+    out += `<div class="phases">${phases.map(p=>`<div class="phase"><div><span class="tf">${h(p.timeframe)}</span><h3>${h(p.name)}</h3></div>${arr(p.items).map(it=>`<div class="item"><span class="it">${h(it.id)} · ${h(it.title)}</span><span>${h(it.detail)}</span><span class="meta">Addresses ${h(it.addresses)} · impact ${h(it.impact)} · effort ${h(it.effort)}</span></div>`).join("")}</div>`).join("")}</div>`;
+    if (s4.sequence) out += `<div class="callout"><b>Recommended sequence.</b> ${h(s4.sequence)}</div>`;
+  } else out += missing();
+  out += `</section>`;
+
+  out += `<section class="s" id="sec-ai"><h2>AI and automation opportunities</h2>`;
+  if (r.s4){
+    const cells = {}; ai.forEach(a=>{ const k = lvlScore(a.impact)+"-"+lvlScore(a.effort); (cells[k]=cells[k]||[]).push(a); });
+    let mx = "";
+    [3,2,1].forEach((im,ri)=>{ mx += `<div class="ax y" style="grid-row:${ri+1}">${["High","Med","Low"][ri]}</div>`; [1,2,3].forEach(ef=>{ const k = im+"-"+ef; mx += `<div class="cell ${im===3&&ef===1?"qw":""}" style="grid-row:${ri+1};grid-column:${ef+1}">${im===3&&ef===1?'<span class="ql">Quick wins</span>':""}${(cells[k]||[]).map(a=>`<span class="chip" title="${h(a.name)}">${h(a.id)}</span>`).join("")}</div>`; }); });
+    mx += `<div style="grid-row:4"></div>` + ["Low","Medium","High"].map((l,i)=>`<div class="ax" style="grid-row:4;grid-column:${i+2}">${l} effort</div>`).join("");
+    out += `<div class="matrix-wrap"><div><div class="matrix" role="img" aria-label="Impact versus effort matrix of AI opportunities">${mx}</div><p class="note" style="margin-top:6px">Vertical: impact. Horizontal: effort.</p></div>
+      <div class="tbl"><table style="min-width:0"><thead><tr><th>#</th><th>Opportunity</th><th>Impact</th><th>Effort</th><th>Human approval</th></tr></thead><tbody>${ai.map(a=>`<tr><td class="id">${h(a.id)}</td><td><b>${h(a.name)}</b></td><td>${lvl(a.impact)}</td><td>${lvl(a.effort)}</td><td>${a.human_approval?"Yes":"No"}</td></tr>`).join("")}</tbody></table></div></div>`;
+    out += table(["#","Current problem","Proposed solution","Addresses","Human approval","Assumptions"], ai.map(a=>`<tr><td class="id">${h(a.id)}</td><td><b>${h(a.name)}</b><br>${h(a.problem)}</td><td>${h(a.solution)}</td><td>${h(a.addresses)}</td><td>${a.human_approval?"<b>Required.</b> ":""}${h(a.approval_note)}</td><td>${h(a.assumptions)}</td></tr>`));
+  } else out += missing();
+  out += `</section>`;
+
+  out += `<section class="s" id="sec-q"><h2>Open questions and next steps</h2>`;
+  if (r.s2){
+    const groups = {}; qs.forEach(q=>{ (groups[q.area||"General"]=groups[q.area||"General"]||[]).push(q); });
+    out += `<p class="sub">Questions marked <span class="p">P</span> are priority: their answers would change the design most.</p><div class="qcols">${Object.keys(groups).map(g=>`<div class="qgroup"><h3>${h(g)}</h3><ol>${groups[g].map(q=>`<li>${q.priority?'<span class="p">P</span>':""}${h(q.question)}</li>`).join("")}</ol></div>`).join("")}</div>`;
+    if (arr(s2.gaps).length) out += `<h3>Information gaps</h3><ul style="margin:0;padding-left:20px;font-size:13.5px">${arr(s2.gaps).map(g=>`<li>${h(g)}</li>`).join("")}</ul>`;
+  } else out += missing();
+  if (arr(s4.next_steps).length) out += `<h3>Next steps</h3><ol style="margin:0;padding-left:22px;font-size:13.5px">${arr(s4.next_steps).map(g=>`<li>${h(g)}</li>`).join("")}</ol>`;
+  out += `</section>`;
+
+  $("#report").innerHTML = out;
+  $("#report").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>document.getElementById("sec-"+b.dataset.go).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+  $("#report").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{ findFilter=b.dataset.f; const y = window.scrollY; render(); window.scrollTo(0,y); });
+  $("#copyMd").onclick = copyMarkdown;
+  const dl = $("#dlMd"); if (dl) dl.onclick = downloadMarkdown;
+}
+
+/* ---------- markdown export ---------- */
+function toMarkdown(){
+  const r = current, s1 = r.s1||{}, s2 = r.s2||{}, s3 = r.s3||{}, s4 = r.s4||{}, c = s1.client||{};
+  const t = (hd, rows) => "| " + hd.join(" | ") + " |\n| " + hd.map(()=>"---").join(" | ") + " |\n" + rows.map(rw=>"| " + rw.map(md).join(" | ") + " |").join("\n") + "\n";
+  const tg = x => "[" + tagName(x) + "]";
+  let o = `# ${c.name || r.meta.client || "Client"}: Process Discovery Report\n\n`;
+  o += `_${r.meta.mode==="sample" ? "Sample client, pre-generated from the AI Process Consulting Case Study" : "Generated with Discovery to Roadmap" + (r.meta.generatedAt ? ", " + r.meta.generatedAt : "")}. Tags: [Fact] stated in the notes; [Assumption] interpretation, not confirmed; [Unknown] not covered._\n\n`;
+  if (r.s1){
+    o += `## Summary\n\n- **Purpose** ${tg(c.purpose_tag)}: ${c.purpose}\n- **Process owner:** ${c.process_owner}\n- **Trigger:** ${c.trigger}\n- **End point:** ${c.end_point}\n`;
+    if (s3.root_cause_summary) o += `\n> **Root cause.** ${s3.root_cause_summary}\n`;
+    o += `\n## Process map (current state)\n\n` + t(["#","Stage","Intended","Actual variation","Owner","Tools","Source"], arr(s1.stages).map((s,i)=>[i+1,s.name,s.intended,s.actual,s.owner,s.tools,tg(s.tag)]));
+    o += `\n### Stakeholders\n\n` + t(["Stakeholder","Role","Source"], arr(s1.stakeholders).map(s=>[s.name,s.role,tg(s.tag)]));
+    o += `\n### Systems and tools\n\n` + t(["Tool","Stated use","Observed issue","Source"], arr(s1.tools).map(s=>[s.name,s.use,s.issue,tg(s.tag)]));
+    o += `\n### Decision points\n\n` + t(["Decision","Who decides","Rule defined?","Source"], arr(s1.decisions).map(s=>[s.decision,s.who,s.rule,tg(s.tag)]));
+  }
+  if (r.s2){
+    o += `\n## Findings\n\n` + arr(s2.findings).map(f=>`- ${tg(f.tag)} ${f.statement} (${f.basis})`).join("\n") + "\n";
+    o += `\n### Assumptions to validate\n\n` + t(["#","Assumption","Why it matters"], arr(s2.assumptions).map(a=>[a.id,a.assumption,a.why]));
+  }
+  if (r.s3) o += `\n## Challenges and root causes\n\n` + t(["#","Challenge","Evidence","Risk / impact","Root cause","Severity"], arr(s3.challenges).map(x=>[x.id,x.title,x.evidence,x.impact,x.root_cause,x.severity]));
+  if (r.s4){
+    o += `\n## Improvement roadmap\n`;
+    arr(s4.phases).forEach(p=>{ o += `\n### ${p.name} (${p.timeframe})\n\n` + t(["#","Recommendation","Detail","Addresses","Impact","Effort"], arr(p.items).map(i=>[i.id,i.title,i.detail,i.addresses,i.impact,i.effort])); });
+    if (s4.sequence) o += `\n> **Recommended sequence.** ${s4.sequence}\n`;
+    o += `\n## AI and automation opportunities\n\n` + t(["#","Opportunity","Problem","Solution","Addresses","Impact","Effort","Human approval"], arr(s4.ai).map(a=>[a.id,a.name,a.problem,a.solution,a.addresses,a.impact,a.effort,(a.human_approval?"Required: ":"")+(a.approval_note||"")]));
+  }
+  if (r.s2){
+    o += `\n## Open questions\n\n(P) = priority\n`;
+    const g = {}; arr(s2.questions).forEach(q=>{ (g[q.area||"General"]=g[q.area||"General"]||[]).push(q); });
+    Object.keys(g).forEach(k=>{ o += `\n**${k}**\n\n` + g[k].map((q,i)=>`${i+1}. ${q.priority?"(P) ":""}${q.question}`).join("\n") + "\n"; });
+    if (arr(s2.gaps).length) o += `\n### Information gaps\n\n` + arr(s2.gaps).map(x=>"- "+x).join("\n") + "\n";
+  }
+  if (arr(s4.next_steps).length) o += `\n## Next steps\n\n` + arr(s4.next_steps).map((x,i)=>`${i+1}. ${x}`).join("\n") + "\n";
+  return o;
+}
+async function copyText(text, btn, label){
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+  catch(e){ showMsg("Copy was blocked by this browser. The text is in the box below; select it and copy."); const ta = document.createElement("textarea"); ta.value = text; ta.readOnly = true; ta.style.minHeight="160px"; $("#msg").append(ta); ta.select(); }
+  setTimeout(()=>{ btn.textContent = label; }, 1800);
+}
+function copyMarkdown(){ copyText(toMarkdown(), $("#copyMd"), "Copy Markdown"); }
+async function downloadMarkdown(){
+  const name = ((current.s1&&current.s1.client&&current.s1.client.name) || current.meta.client || "client").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase() || "client";
+  try { await downloads.save({filename: name + "-discovery-report.md", data: toMarkdown()}); }
+  catch(e){ if (e && e.code === "unavailable") $("#dlMd").hidden = true; else if (e && e.code !== "cancelled" && e.code !== "declined") showMsg("The download did not start. Use Copy Markdown instead."); }
+}
+
+/* ---------- inputs ---------- */
+function readInput(){ return {client:$("#client").value.trim(), industry:$("#industry").value.trim(), tools:$("#tools").value.trim(), notes:$("#notes").value.trim()}; }
+function fillInput(x){ $("#client").value = x.client; $("#industry").value = x.industry; $("#tools").value = x.tools; $("#notes").value = x.notes; updateCount(); }
+function updateCount(){ const w = ($("#notes").value.trim().match(/\S+/g)||[]).length; $("#count").textContent = w + " words" + (w && w < 60 ? " · add more detail for a useful report" : ""); }
+function showMsg(t){ const m = $("#msg"); m.textContent = t; m.hidden = !t; }
+function renderChain(states){
+  $("#chain").innerHTML = STEPS.map((s,i)=>`<li data-s="${states[i]||"idle"}"><span class="n">${i+1}</span><span><b>${h(s.name)}</b><span class="st" id="st${i}">${h(s.desc)}</span></span></li>`).join("");
+}
+const ERR = {
+  not_granted:"Live generation was not allowed for this page. You can still read the sample report.",
+  sampling_disabled:"Claude is not available for this account, so live generation is off here.",
+  rate_limited:"You have hit a usage limit. Wait a little, then try again.",
+  session_expired:"Your claude.ai session expired. Sign in again, then try again.",
+  refused:"Claude declined this input. Check the notes and try again.",
+  prompt_too_large:"The notes are too long. Shorten them and try again.",
+  invalid_json:"The answer came back in an unexpected format. Try again.",
+  empty_completion:"No answer came back. Try again with more detailed notes."
+};
+
+async function generate(){
+  if (!sample || running) return;
+  const input = readInput();
+  if ((input.notes.match(/\S+/g)||[]).length < 30){ showMsg("Add discovery notes first: at least a few paragraphs on how the work flows today."); return; }
+  if (input.notes.length > 60000){ showMsg("The notes are over 60,000 characters. Shorten them and try again."); return; }
+  showMsg(""); running = true; ctl = new AbortController();
+  $("#genBtn").disabled = true; $("#stopBtn").hidden = false; $("#loadSample").disabled = $("#clearBtn").disabled = true;
+  const results = {}; const states = STEPS.map(()=> "idle");
+  let failed = false;
+  for (let i = 0; i < STEPS.length; i++){
+    states[i] = "running"; renderChain(states);
+    $("#st"+i).textContent = "Thinking…";
+    try {
+      const v = await sample.json(buildPrompt(i, input, results), {signal: ctl.signal, modelTier:"default",
+        onText: ({text}) => { const el = $("#st"+i); if (el) el.textContent = "Writing… " + text.length.toLocaleString() + " characters"; }});
+      if (!v || typeof v !== "object" || Array.isArray(v)) throw {code:"invalid_json"};
+      results[STEPS[i].key] = v; states[i] = "done"; renderChain(states);
+    } catch(e){
+      states[i] = "error"; renderChain(states); failed = true;
+      if (e && e.code === "cancelled") $("#st"+i).textContent = "Stopped";
+      else { $("#st"+i).textContent = "Failed"; showMsg(ERR[e && e.code] || "Something went wrong while generating. Try again."); if (e && ["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(e.code)) { sample = null; setStatus(); } }
+      break;
+    }
+  }
+  running = false; $("#stopBtn").hidden = true; $("#loadSample").disabled = $("#clearBtn").disabled = false; $("#genBtn").disabled = !sample;
+  if (Object.keys(results).length){
+    const when = new Date().toLocaleString([], {dateStyle:"medium", timeStyle:"short"});
+    current = {meta:{client:input.client, industry:input.industry, mode: failed ? "partial" : "live", generatedAt: when}, ...results};
+    findFilter = "all"; render();
+    if (window.innerWidth < 900) $("#report").scrollIntoView();
+  }
+}
+
+function setStatus(state){
+  const st = $("#status"), tx = $("#statusText");
+  if (state === "checking") return;
+  if (sample){ st.className = "status live"; tx.textContent = "Live generation is on. It runs on your Claude account."; $("#genBtn").disabled = running; $("#copyPrompt").hidden = true; $("#liveNote").textContent = "Each report runs four Claude calls in sequence and takes about one to three minutes. Your first run asks you to allow this page to use Claude."; }
+  else { st.className = "status off"; tx.innerHTML = 'Showing the sample report. Live AI generation runs only in the <a href="https://claude.ai/artifact/VbQRFdTEyT8oSQC8KaMvop" target="_blank" rel="noopener" style="color:var(--accent)">claude.ai version</a>.'; $("#genBtn").disabled = true; $("#copyPrompt").hidden = false; $("#liveNote").textContent = "On this public copy, Generate is off. You can read the sample report, see how the prompt chain works, paste your own notes and copy the full prompt to run in any AI assistant, and export the report as Markdown."; }
+}
+
+$("#notes").addEventListener("input", updateCount);
+$("#loadSample").onclick = () => { fillInput(SAMPLE_INPUT); current = {meta:{client:SAMPLE_INPUT.client, industry:SAMPLE_INPUT.industry, mode:"sample"}, ...SAMPLE_REPORT}; findFilter="all"; renderChain([]); showMsg(""); render(); };
+$("#clearBtn").onclick = () => { fillInput({client:"",industry:"",tools:"",notes:""}); renderChain([]); showMsg(""); $("#notes").focus(); };
+$("#genBtn").onclick = generate;
+$("#stopBtn").onclick = () => ctl && ctl.abort();
+$("#copyPrompt").onclick = () => { const i = readInput(); if (!i.notes){ showMsg("Add discovery notes first, or load the sample client."); return; } copyText(portablePrompt(i), $("#copyPrompt"), "Copy prompt for any AI assistant"); };
+
+$("#promptText").textContent = STEPS.map((s,i)=>`STEP ${i+1}: ${s.name.toUpperCase()}\n${s.task}\n\nSchema:\n${s.schema}`).join("\n\n────────\n\n") + "\n\n────────\n\nGROUND RULES SENT WITH EVERY STEP\n" + RULES + "\n\nEach step receives the notes plus the JSON results of the earlier steps. The page renders the final JSON into the tables above and the Markdown export.";
+
+fillInput(SAMPLE_INPUT); renderChain([]); render();
+(async () => {
+  try { if (window.claude) { const [s, d] = await Promise.all([window.claude.use("sample").catch(()=>null), window.claude.use("downloads").catch(()=>null)]); sample = s; downloads = d; } } catch(e){ sample = null; }
+  if (!downloads) downloads = {save: async ({filename, data}) => { const u = URL.createObjectURL(new Blob([data], {type:"text/markdown"})); const a = document.createElement("a"); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 1000); }};
+  setStatus(); render();
+})();
+</script>
+
+</body></html>
