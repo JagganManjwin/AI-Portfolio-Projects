@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI IT Support Automation · AutoResolve</title><meta name="description" content="Governed AI IT support automation case study."><style>:root{--bg:#f6f8f9;--fg:#17232b;--muted:#56656f;--line:#dbe2e6;--accent:#0b5c78;--surface:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f171c;--fg:#e4ecf0;--muted:#9aabb5;--line:#28363f;--accent:#6cc3e0;--surface:#16222a;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding:0 16px}
+.w{max-width:820px;margin:0 auto;padding:48px 0;display:flex;flex-direction:column;gap:18px}h1{margin:0;font-size:2rem;text-wrap:balance}h2{margin:16px 0 0;font-size:1.25rem}p,li{color:var(--muted)}p{margin:0}
+a{color:var(--accent)}table{border-collapse:collapse;width:100%;background:var(--surface);font-size:.95rem}td,th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{font-weight:600}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}figure img{width:100%;height:auto;display:block;border-radius:6px}figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.k div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}.k b{display:block;font-size:1.5rem;color:var(--fg);font-variant-numeric:tabular-nums}.k span{color:var(--muted);font-size:.9rem}</style></head><body><div class="w">
+<p><a href="../">← All portfolio projects</a></p>
+<h1>AI IT Support Automation (AutoResolve)</h1>
+<p>A governed operating model for AI in the IT service desk: the AI proposes a fix, company policy decides whether it may run, and fresh device data confirms the fix worked. Modelled on a Nexthink + ServiceNow target architecture, using simulated laptops and nine common fault scenarios.</p>
+<h2>The business problem</h2>
+<p>Service desks spend skilled time on repetitive fixes such as disk cleanup, service restarts, DNS and VPN issues, and tickets bounce between resolver groups. AI agents promise faster resolution, but enterprises won't let AI act on employee devices without guardrails, approvals and proof the fix worked.</p>
+<h2>How it works</h2>
+<table><tr><th>Step</th><th>What happens</th></tr>
+<tr><td>Intake</td><td>An employee describes the problem in chat; the AI asks up to two clarifying questions.</td></tr>
+<tr><td>Diagnosis</td><td>Device data, approved runbooks and similar past incidents are used to find the cause and propose one action from an approved catalog.</td></tr>
+<tr><td>Governance</td><td>16 policy rules decide: safe to automate, needs a person's approval, or blocked. Every reason is shown.</td></tr>
+<tr><td>Approval</td><td>Risky actions, executive devices and low-confidence cases go to an analyst's approval queue.</td></tr>
+<tr><td>Validation</td><td>Fresh device data is checked after the fix; the incident is resolved or escalated with a reason.</td></tr>
+<tr><td>Audit</td><td>Every step is recorded on an audit trail that can't be edited.</td></tr></table>
+<h2>Measured results (45 test cases, rules-only mode)</h2>
+<div class="k"><div><b>97.8%</b><span>Correct automate / approve / block decision</span></div><div><b>93.3%</b><span>Correct fix chosen</span></div><div><b>0</b><span>Unsafe actions run</span></div></div>
+<p>These test cases were written alongside the nine scenarios, so they are a baseline, not proof of general accuracy. Results with a live AI model have not been measured yet.</p>
+<h2>Screens</h2>
+<figure><img src="img/overview.png" alt="Operations overview with KPIs and device fleet" loading="lazy"><figcaption>Operations overview: auto-resolution, approval, block and escalation rates.</figcaption></figure>
+<figure><img src="img/governance.png" alt="Governance policy rules" loading="lazy"><figcaption>Governance rules and their effects.</figcaption></figure>
+<figure><img src="img/approval-queue.png" alt="Approval queue" loading="lazy"><figcaption>Approval queue: the analyst sees evidence and the rule that asked for approval.</figcaption></figure>
+<figure><img src="img/run-detail-blocked.png" alt="A blocked request" loading="lazy"><figcaption>A request the policy blocked, with the reasons.</figcaption></figure>
+<p>Full project documentation: <a href="https://github.com/JagganManjwin/AI-IT-Support">github.com/JagganManjwin/AI-IT-Support</a></p>
+</div></body></html>
